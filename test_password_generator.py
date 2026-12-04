@@ -1,7 +1,13 @@
 import string
 import unittest
 
-from password_generator import entropy, generate, strength, strength_label
+from password_generator import (
+    check_policy,
+    entropy,
+    generate,
+    strength,
+    strength_label,
+)
 
 
 class CommonWeakTests(unittest.TestCase):
@@ -127,6 +133,48 @@ class PassphraseTests(unittest.TestCase):
 
         for word in generate_passphrase(words=4, capitalize=True).split("-"):
             self.assertEqual(word, word.capitalize())
+
+
+class PolicyTests(unittest.TestCase):
+    def test_strong_password_passes(self):
+        result = check_policy("aB3!aB3!aB3!")
+        self.assertEqual(result["length"], 12)
+        self.assertEqual(result["classes"], 4)
+        self.assertTrue(result["long_enough"])
+        self.assertTrue(result["enough_classes"])
+        self.assertTrue(result["passed"])
+
+    def test_short_password_fails(self):
+        result = check_policy("aB3!")
+        self.assertFalse(result["long_enough"])
+        self.assertFalse(result["passed"])
+
+    def test_few_classes_fails(self):
+        result = check_policy("abcdefghijkl")
+        self.assertEqual(result["classes"], 1)
+        self.assertFalse(result["enough_classes"])
+        self.assertFalse(result["passed"])
+
+    def test_custom_thresholds(self):
+        self.assertTrue(check_policy("aB3!", min_length=4, min_classes=4)["passed"])
+        result = check_policy("aB3!", min_length=5, min_classes=2)
+        self.assertFalse(result["long_enough"])
+        self.assertTrue(result["enough_classes"])
+        self.assertFalse(result["passed"])
+
+    def test_common_weak_password_fails(self):
+        result = check_policy("password", min_length=1, min_classes=1)
+        self.assertTrue(result["long_enough"])
+        self.assertTrue(result["enough_classes"])
+        self.assertFalse(result["passed"])
+
+    def test_invalid_thresholds(self):
+        with self.assertRaises(ValueError):
+            check_policy("aB3!aB3!aB3!", min_length=0)
+        with self.assertRaises(ValueError):
+            check_policy("aB3!aB3!aB3!", min_classes=0)
+        with self.assertRaises(ValueError):
+            check_policy("aB3!aB3!aB3!", min_classes=5)
 
 
 class AssessTests(unittest.TestCase):
