@@ -21,6 +21,7 @@ python3 -c "from password_generator import strength_label; print(strength_label(
 - Entropy estimates in bits with entropy(password)
 - Strength labels with strength_label(password)
 - Common weak-password detection with is_common_weak(password)
+- Configurable password policy checks with check_policy(password, min_length=12, min_classes=3)
 
 ## Tests
 
@@ -31,6 +32,7 @@ python3 -m unittest -q
 ## Additional API
 
 - `assess(password)` returns entropy, strength label, and common-password status together.
+- `check_policy(password, min_length=12, min_classes=3)` returns length, classes, threshold flags, and an overall pass result.
 
 ## License
 
