@@ -86,6 +86,31 @@ def is_common_weak(password):
     return password.lower() in COMMON_WEAK
 
 
+def check_policy(password, min_length=12, min_classes=3):
+    """Check length, character-class variety, and common-password rules."""
+    if min_length < 1:
+        raise ValueError("min_length must be at least 1")
+    if not 1 <= min_classes <= 4:
+        raise ValueError("min_classes must be between 1 and 4")
+    classes = sum(
+        (
+            any(char in string.ascii_lowercase for char in password),
+            any(char in string.ascii_uppercase for char in password),
+            any(char in string.digits for char in password),
+            any(char in SYMBOLS for char in password),
+        )
+    )
+    long_enough = len(password) >= min_length
+    enough_classes = classes >= min_classes
+    return {
+        "length": len(password),
+        "classes": classes,
+        "long_enough": long_enough,
+        "enough_classes": enough_classes,
+        "passed": long_enough and enough_classes and not is_common_weak(password),
+    }
+
+
 def main():
     print(generate())
 
